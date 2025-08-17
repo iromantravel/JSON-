@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Veo3 Prompt Builder</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f0f10">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+body{margin:0;font-family:-apple-system,Roboto,sans-serif;background:#0b0c0f;color:#fff;padding:1em}
+.card{background:#13151a;border-radius:12px;padding:1em;margin-bottom:1em}
+label{display:block;font-size:12px;margin:4px 0}
+input,textarea,select{width:100%;margin-bottom:8px;padding:8px;border-radius:8px;border:1px solid #333;background:#0e1015;color:#fff}
+button{padding:10px 14px;border:none;border-radius:8px;background:#18b68c;color:#000;margin-top:8px}
+pre{white-space:pre-wrap;background:#000;padding:8px;border-radius:8px;overflow:auto}
+</style>
+</head>
+<body>
+<h2>Veo3 Prompt Builder</h2>
+<div class="card">
+<label>Описание</label><textarea id="prompt"></textarea>
+<label>Локация</label><input id="location">
+<label>Атмосфера</label><input id="atmosphere">
+<label>Стиль</label><input id="style">
+<label>Настроение</label><input id="mood">
+<label>Погода</label><input id="weather">
+<label>Время суток</label><select id="timeOfDay"><option></option><option>утро</option><option>день</option><option>ночь</option></select>
+<label>Детали</label><input id="details">
+<label>Negative prompts</label><textarea id="negative"></textarea>
+<button id="copyBtn">Скопировать JSON</button>
+</div>
+<div class="card">
+<h3>JSON</h3>
+<pre id="jsonOut">{}</pre>
+</div>
+<script>
+function el(q){return document.querySelector(q);}
+function update(){
+  const o={model:"veo3",prompt:el("#prompt").value,metadata:{
+    location:el("#location").value,atmosphere:el("#atmosphere").value,
+    style:el("#style").value,mood:el("#mood").value,weather:el("#weather").value,
+    time_of_day:el("#timeOfDay").value,details:el("#details").value.split(",").map(s=>s.trim()).filter(Boolean),
+    negative:el("#negative").value.split(",").map(s=>s.trim()).filter(Boolean)}};
+  el("#jsonOut").textContent=JSON.stringify(o,null,2);
+}
+["input","change"].forEach(ev=>document.body.addEventListener(ev,update));
+el("#copyBtn").onclick=async()=>{await navigator.clipboard.writeText(el("#jsonOut").textContent);alert("Скопировано");};
+update();
+if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js");}
+</script>
+</body>
+</html>
